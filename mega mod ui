@@ -1,0 +1,391 @@
+// ==UserScript==
+// @name         Shell Shockers – Inventory Redesign + Round UI
+// @namespace    scriptXxxx814
+// @version      1.0.0
+// @description  Redesigns the Shell Shockers store/inventory with tag badges, creator info, and rounded UI
+// @match        *://shellshock.io/*
+// @grant        GM_addStyle
+// @run-at       document-idle
+// ==/UserScript==
+
+(function () {
+    'use strict';
+
+    // ─── DATA ─────────────────────────────────────────────────────────────────
+
+    const leagueTags = ["sl", "shell league", "league", "clan"];
+
+    const tagEdits = [
+        { add: false, id: 1474,  tags: ["promo"] },
+        { add: true,  id: 4270,  tags: ["Bundle"] },
+        { add: true,  id: 1605,  tags: ["Bundle"] },
+        { add: true,  id: 1604,  tags: ["Bundle"] },
+        { add: true,  id: 16096, tags: ["Bundle"] },
+        { add: true,  id: 1600,  tags: ["Bundle"] },
+        { add: true,  id: 15090, tags: ["Bundle"] },
+        { add: true,  id: 2635,  tags: ["Bundle"] },
+        { add: true,  id: 15089, tags: ["Bundle"] },
+        { add: true,  id: 16089, tags: ["Bundle"] },
+        { add: true,  id: 15084, tags: ["Bundle"] },
+        { add: true,  id: 16083, tags: ["Bundle"] },
+        { add: true,  id: 15061, tags: ["Bundle"] },
+        { add: true,  id: 16078, tags: ["Bundle"] },
+        { add: true,  id: 4546,  tags: ["Bundle"] },
+        { add: true,  id: 15049, tags: ["Bundle"] },
+        { add: true,  id: 15045, tags: ["Bundle"] },
+        { add: false, id: 3416,  tags: ["Bundle"] },
+        { add: true,  id: 1573,  tags: ["Bundle"] },
+        { add: true,  id: 1494,  tags: ["Bundle"] },
+        { add: true,  id: 2600,  tags: ["Bundle"] },
+        { add: true,  id: 2592,  tags: ["Bundle"] },
+        { add: true,  id: 1546,  tags: ["Bundle"] },
+        { add: true,  id: 2584,  tags: ["Bundle"] },
+        { add: true,  id: 2454,  tags: ["Bundle"] },
+        { add: true,  id: 2467,  tags: ["Bundle"] },
+        { add: true,  id: 1465,  tags: ["Bundle"] },
+        { add: true,  id: 2488,  tags: ["Bundle"] },
+        { add: true,  id: 2500,  tags: ["Bundle"] },
+        { add: true,  id: 1503,  tags: ["Bundle"] },
+        { add: true,  id: 2519,  tags: ["Bundle"] },
+        { add: true,  id: 1515,  tags: ["Bundle"] },
+        { add: true,  id: 2551,  tags: ["Bundle"] },
+        { add: true,  id: 1538,  tags: ["Bundle"] },
+        { add: true,  id: 2573,  tags: ["Bundle"] },
+        { add: true,  id: 3060,  tags: ["Bundle"] },
+        { add: true,  id: 1001,  tags: ["Default"] },
+        { add: true,  id: 1002,  tags: ["Default"] },
+        { add: true,  id: 1003,  tags: ["Default"] },
+        { add: true,  id: 1004,  tags: ["Default"] },
+        { add: true,  id: 1005,  tags: ["Default"] },
+        { add: true,  id: 1006,  tags: ["Default"] },
+        { add: true,  id: 3000,  tags: ["Default"] },
+        { add: true,  id: 3100,  tags: ["Default"] },
+        { add: true,  id: 3400,  tags: ["Default"] },
+        { add: true,  id: 3600,  tags: ["Default"] },
+        { add: true,  id: 3800,  tags: ["Default"] },
+        { add: true,  id: 4000,  tags: ["Default"] },
+        { add: true,  id: 4200,  tags: ["Default"] },
+        { add: true,  id: 15000, tags: ["Default"] },
+        { add: true,  id: 15001, tags: ["Default"] },
+        { add: true,  id: 15002, tags: ["Default"] },
+        { add: true,  id: 16000, tags: ["Default"] },
+        { add: true,  id: 2633,  tags: ["event"] },
+        { add: true,  id: 2632,  tags: ["event"] },
+        { add: true,  id: 1340,  tags: ["event"] },
+        { add: true,  id: 2263,  tags: ["event"] },
+        { add: true,  id: 2388,  tags: ["event"] },
+        { add: true,  id: 2389,  tags: ["event"] },
+        { add: true,  id: 2540,  tags: ["event"] },
+        { add: true,  id: 1200,  tags: ["social"] },
+        { add: true,  id: 1208,  tags: ["social"] },
+        { add: true,  id: 1219,  tags: ["social"] },
+        { add: true,  id: 1223,  tags: ["social"] },
+        { add: true,  id: 1227,  tags: ["social"] },
+        { add: true,  id: 1234,  tags: ["social"] },
+        { add: true,  id: 1268,  tags: ["social"] },
+    ];
+
+    const creatorData = [
+        { name: "Wero",          type: 4, link: "youtube.com/c/Werooo",           itemIds: [1187, 1189, 1240, 2143, 16029] },
+        { name: "thee_owl",      type: 6, link: "twitch.tv/thee_owl",             itemIds: [1194, 2145] },
+        { name: "C4bra",         type: 6, link: "twitch.tv/c4bra",               itemIds: [1196, 1197, 2147] },
+        { name: "Hazmatt",       type: 4, link: "youtube.com/@ItsHazmatt",        itemIds: [1198, 2148, 2149] },
+        { name: "RandomLife",    type: 4, link: "youtube.com/@Miguelillo_RL",     itemIds: [1221, 2183] },
+        { name: "Ethan Gamer",   type: 4, link: "youtube.com/@EthanGamerTV",      itemIds: [1225, 2185] },
+        { name: "JWBerry",       type: 6, link: "twitch.tv/jwberry3d",            itemIds: [1305, 3639] },
+        { name: "graysocean",    type: 6, link: "twitch.tv/graysocean",           itemIds: [1306] },
+        { name: "Kilzomatic",    type: 4, link: "youtube.com/@Kilzomatic",        itemIds: [1346, 3646] },
+        { name: "Sharkbucks",    type: 4, link: "youtube.com/@Sharkbucks",        itemIds: [1347, 2315] },
+        { name: "KJDCitsme",     type: 6, link: "twitch.tv/kjdcitsme",            itemIds: [1381] },
+        { name: "Novosuper",     type: 6, link: "twitch.tv/novosuper",            itemIds: [1382] },
+        { name: "Lyerpald",      type: 6, link: "twitch.tv/lyerpald",             itemIds: [2193, 3033] },
+        { name: "Chanti GG",     type: 4, link: "youtube.com/@chantigg",          itemIds: [2199, 2200, 16026] },
+        { name: "Polarized Moon",type: 4, link: "youtube.com/@PolarizedMoon",     itemIds: [2262] },
+        { name: "menoXD",        type: 6, link: "twitch.tv/menoxd",               itemIds: [2414, 3948, 15035] },
+    ];
+
+    const promoData = [
+        { name: "Ghost Cartridge",           link: "3030.ca/ghostcartridge",                               itemIds: [1054] },
+        { name: "Friday the 13th: Killer Puzzle", link: "f13killerpuzzle.com",                             itemIds: [1173] },
+        { name: "Slashy Camp",               link: "slashycamp.com",                                       itemIds: [1199] },
+        { name: "Merc Zone",                 link: "merc.zone",                                            itemIds: [1161, 1162, 1163, 2114, 2115, 2116, 3053] },
+        { name: "Cubic Castles",             link: "castles.cc",                                           itemIds: [3026] },
+        { name: "KillStreak.tv",             link: "store.steampowered.com/app/1053060/KillStreaktv/",      itemIds: [3625] },
+        { name: "Shell Shockers",            link: "shellshock.io",                                        itemIds: [16020] },
+        { name: "Basket Bros",               link: "basketbros.io",                                        itemIds: [16039] },
+    ];
+
+    // ─── BUILD LOOKUP MAPS ────────────────────────────────────────────────────
+
+    // id → { tags: Set, creator: obj|null, promo: obj|null }
+    const itemMap = new Map();
+
+    function getOrCreate(id) {
+        if (!itemMap.has(id)) itemMap.set(id, { tags: new Set(), creator: null, promo: null });
+        return itemMap.get(id);
+    }
+
+    for (const edit of tagEdits) {
+        const entry = getOrCreate(edit.id);
+        for (const t of edit.tags) {
+            if (edit.add) entry.tags.add(t.toLowerCase());
+            else entry.tags.delete(t.toLowerCase());
+        }
+    }
+
+    const creatorTypeLabel = ['Facebook','Instagram','TikTok','Discord','YouTube','Twitter','Twitch'];
+    for (const c of creatorData) {
+        for (const id of c.itemIds) {
+            const entry = getOrCreate(id);
+            entry.creator = c;
+            entry.tags.add(c.type === 6 ? 'creatorttv' : 'creatoryt');
+        }
+    }
+
+    for (const p of promoData) {
+        for (const id of p.itemIds) {
+            const entry = getOrCreate(id);
+            entry.promo = p;
+            entry.tags.add('promo');
+        }
+    }
+
+    // ─── TAG BADGE STYLING ────────────────────────────────────────────────────
+
+    const TAG_STYLES = {
+        bundle:     { bg: '#7c3aed', color: '#fff', label: '📦 Bundle' },
+        default:    { bg: '#374151', color: '#d1d5db', label: '🥚 Default' },
+        event:      { bg: '#b45309', color: '#fef3c7', label: '🎉 Event' },
+        social:     { bg: '#0369a1', color: '#e0f2fe', label: '💬 Social' },
+        promo:      { bg: '#065f46', color: '#d1fae5', label: '🎁 Promo' },
+        creatoryt:  { bg: '#dc2626', color: '#fff', label: '▶ YouTube' },
+        creatorttv: { bg: '#6d28d9', color: '#ede9fe', label: '💜 Twitch' },
+        league:     { bg: '#1e3a8a', color: '#bfdbfe', label: '🏆 League' },
+        limited:    { bg: '#9f1239', color: '#ffe4e6', label: '⏳ Limited' },
+        premium:    { bg: '#92400e', color: '#fef3c7', label: '⭐ Premium' },
+        vip:        { bg: '#4c1d95', color: '#f5f3ff', label: '👑 VIP' },
+    };
+
+    function getTagBadgesHTML(id) {
+        const entry = itemMap.get(id);
+        if (!entry) return '';
+        let html = '<div class="ssi-badges">';
+        for (const tag of entry.tags) {
+            const style = TAG_STYLES[tag];
+            if (!style) continue;
+            html += `<span class="ssi-badge" style="background:${style.bg};color:${style.color}">${style.label}</span>`;
+        }
+        html += '</div>';
+        return html;
+    }
+
+    function getCreatorHTML(id) {
+        const entry = itemMap.get(id);
+        if (!entry || !entry.creator) return '';
+        const c = entry.creator;
+        const platform = creatorTypeLabel[c.type] || 'Creator';
+        const icon = c.type === 6 ? '💜' : '▶';
+        return `<div class="ssi-creator">${icon} <strong>${c.name}</strong> <span class="ssi-creator-platform">(${platform})</span>
+            <a class="ssi-creator-link" href="https://${c.link}" target="_blank" rel="noopener">→ Visit</a></div>`;
+    }
+
+    function getPromoHTML(id) {
+        const entry = itemMap.get(id);
+        if (!entry || !entry.promo) return '';
+        const p = entry.promo;
+        return `<div class="ssi-promo">🎁 Promo: <strong>${p.name}</strong>
+            <a class="ssi-creator-link" href="https://${p.link}" target="_blank" rel="noopener">→ ${p.link}</a></div>`;
+    }
+
+    // ─── CSS ──────────────────────────────────────────────────────────────────
+
+    GM_addStyle(`
+        /* ── Round UI (from your CSS) ── */
+        .btn_dropdown, .btn_game_mode { border-radius: var(--ss-space-md, 8px) !important; }
+
+        .ss_keybind, .ss_section, .ss_select, .ss_field, .roundme_sm,
+        .ss_button.pause-screen-ui, .ss_button.btn_vip, .house-ad-img,
+        .splash_ad_image, .ss_button.btn_md, .ss_button_join,
+        .playerSlot div, #goldChickenPopup img, .roundme_md
+        { border-radius: var(--ss-space-lg, 12px) !important; }
+
+        .ytube-item img { border-radius: calc(var(--ss-space-lg, 12px) * 0.7) !important; }
+
+        .ss_button:not(.roundme_lg, .pause-screen-btn-spectate),
+        .checkmark { border-radius: calc(var(--ss-space-lg, 12px) * 0.7); }
+
+        #profileScreen .profile-page-content .display-grid.bg_blue3,
+        .media-tab-container {
+            border-top-left-radius: calc(var(--ss-space-lg, 12px) * 0.8);
+            border-top-right-radius: calc(var(--ss-space-lg, 12px) * 0.8);
+        }
+
+        .stat.display-grid .ss_marginright_sm {
+            border-top-right-radius: calc(var(--ss-space-lg, 12px) * 0.8);
+            border-bottom-right-radius: calc(var(--ss-space-lg, 12px) * 0.8);
+        }
+
+        .stat.display-grid .roundme_sm_top-bottom_right {
+            border-top-left-radius: calc(var(--ss-space-lg, 12px) * 0.8);
+            border-bottom-left-radius: calc(var(--ss-space-lg, 12px) * 0.8);
+        }
+
+        #yTube-scroll, #news_scroll, #stream_scroll,
+        .single-egg-store-item-is-item .display-grid {
+            border-bottom-left-radius: var(--ss-space-lg, 12px) !important;
+            border-bottom-right-radius: var(--ss-space-lg, 12px) !important;
+        }
+
+        .single-egg-store-item-is-bundle .single-egg-store-header {
+            border-top-right-radius: calc(var(--ss-space-lg, 12px) * 0.7);
+        }
+
+        .single-egg-store-header {
+            border-top-right-radius: var(--ss-space-md, 8px);
+            border-bottom-left-radius: var(--ss-space-lg, 12px);
+        }
+
+        .btn_vip { padding-left: .2em; padding-right: .2em; }
+
+        .setting-div, #skyboxPreview, #scopePreview, #crosshairPreview,
+        .table-div, .egg-color-select { border-radius: var(--ss-space-lg, 12px) !important; }
+
+        .player-challenges-container {
+            border-bottom-left-radius: calc(var(--ss-space-lg, 12px) * 0.8) !important;
+            border-bottom-right-radius: calc(var(--ss-space-lg, 12px) * 0.8) !important;
+        }
+
+        .megamod-popup tbody tr:last-child td:first-child { border-bottom-left-radius: var(--ss-space-lg, 12px) !important; }
+        .megamod-popup tbody tr:last-child td:last-child  { border-bottom-right-radius: var(--ss-space-lg, 12px) !important; }
+        .megamod-popup th:first-child { border-top-left-radius: calc(var(--ss-space-lg, 12px) * 0.8) !important; }
+        .megamod-popup th:last-child  { border-top-right-radius: calc(var(--ss-space-lg, 12px) * 0.8) !important; }
+
+        #skyboxPreview img:nth-child(2) { border-top-left-radius: var(--ss-space-lg, 12px) !important; border-bottom-left-radius: var(--ss-space-lg, 12px) !important; }
+        #skyboxPreview img:nth-child(5) { border-top-right-radius: var(--ss-space-lg, 12px) !important; border-bottom-right-radius: var(--ss-space-lg, 12px) !important; }
+        #skyboxPreview img:nth-child(1) { border-top-left-radius: var(--ss-space-lg, 12px) !important; border-top-right-radius: var(--ss-space-lg, 12px) !important; }
+        #skyboxPreview img:nth-child(6) { border-bottom-left-radius: var(--ss-space-lg, 12px) !important; border-bottom-right-radius: var(--ss-space-lg, 12px) !important; }
+
+        #killTicker .weapon-icon { border-radius: 50% !important; }
+
+        /* ── Inventory Redesign ── */
+
+        /* Store item card wrapper */
+        .single-egg-store-item {
+            position: relative;
+            overflow: visible !important;
+        }
+
+        /* Badge row */
+        .ssi-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            padding: 4px 6px 0;
+        }
+
+        .ssi-badge {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            letter-spacing: 0.03em;
+            line-height: 1.4;
+            white-space: nowrap;
+        }
+
+        /* Creator strip */
+        .ssi-creator, .ssi-promo {
+            font-size: 11px;
+            padding: 4px 8px;
+            margin: 4px 6px 0;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.07);
+            color: #d1d5db;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .ssi-creator strong, .ssi-promo strong { color: #fff; }
+
+        .ssi-creator-platform { color: #9ca3af; font-size: 10px; }
+
+        .ssi-creator-link {
+            margin-left: auto;
+            color: #60a5fa;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 10px;
+            border: 1px solid #3b82f6;
+            border-radius: 999px;
+            padding: 1px 7px;
+            transition: background 0.15s;
+        }
+        .ssi-creator-link:hover { background: #3b82f6; color: #fff; }
+
+        /* Highlight bundle items */
+        .ssi-is-bundle .single-egg-store-header {
+            background: linear-gradient(135deg, #2d1b69 0%, #1e3a5f 100%) !important;
+        }
+
+        /* Highlight event items */
+        .ssi-is-event .single-egg-store-header {
+            background: linear-gradient(135deg, #451a03 0%, #1c1917 100%) !important;
+        }
+
+        /* Highlight creator items */
+        .ssi-is-creator .single-egg-store-header {
+            background: linear-gradient(135deg, #1a0a2e 0%, #0f172a 100%) !important;
+        }
+    `);
+
+    // ─── INJECT INTO STORE ITEMS ──────────────────────────────────────────────
+
+    function getItemId(el) {
+        // Shell Shockers usually puts data-id or v-bind id on store items
+        const id = parseInt(el.dataset.id || el.dataset.itemId || el.getAttribute('data-id') || 0);
+        return id || null;
+    }
+
+    function decorateItem(el) {
+        if (el.dataset.ssiDone) return;
+        el.dataset.ssiDone = '1';
+
+        const id = getItemId(el);
+        if (!id) return;
+
+        const entry = itemMap.get(id);
+        if (!entry) return;
+
+        // Add class hints for header coloring
+        if (entry.tags.has('bundle'))     el.classList.add('ssi-is-bundle');
+        if (entry.tags.has('event'))      el.classList.add('ssi-is-event');
+        if (entry.creator)                el.classList.add('ssi-is-creator');
+
+        // Find or create inject point (after the header)
+        const header = el.querySelector('.single-egg-store-header');
+        const injectAfter = header || el.firstElementChild;
+        if (!injectAfter) return;
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'ssi-info';
+        wrapper.innerHTML = getTagBadgesHTML(id) + getCreatorHTML(id) + getPromoHTML(id);
+
+        injectAfter.insertAdjacentElement('afterend', wrapper);
+    }
+
+    function decorateAll() {
+        document.querySelectorAll('.single-egg-store-item:not([data-ssi-done])').forEach(decorateItem);
+    }
+
+    // Run on DOM mutations (store loads dynamically)
+    const observer = new MutationObserver(decorateAll);
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    // Initial pass
+    decorateAll();
+
+    console.log('[SSI-UI] Inventory Redesign + Round UI loaded.');
+})();
